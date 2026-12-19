@@ -6,17 +6,33 @@
     <title>Pizzaria</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial; }
-        body { background: #1a1a1a; color: white; padding: 20px; }
-        .container { max-width: 500px; margin: 0 auto; }
-        h1 { text-align: center; color: #ff4444; margin-bottom: 20px; }
-        .produto { background: #2a2a2a; padding: 15px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-        .produto img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10; }
-        .caixa { background: #2a2a2a; max-width: 400px; margin: 50px auto; padding: 25px; border-radius: 15px; text-align: center; }
-        .caixa img { width: 150px; height: 150px; border-radius: 10px; object-fit: cover; }
-        input { width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 5px; }
-        button { background: #ff4444; color: white; border: none; padding: 12px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 8px; }
-        .pagar { background: #00aa00; }
+
+        body {
+            /* FUNDO: FORNO A LENHA, ACONCHEGANTE */
+            background:
+                linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.75)),
+                url('https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1600');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffb347;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 6px #000;
+            font-size: 32px;
+        }
+
         #statusGeral {
             margin-bottom: 20px;
             padding: 18px;
@@ -25,6 +41,86 @@
             font-size: 18px;
             text-align: center;
             display: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .produto {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(6px);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .produto:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.01);
+        }
+
+        .produto img {
+            width: 65px;
+            height: 65px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 10;
+        }
+
+        .caixa {
+            background: #1f1f1f;
+            max-width: 400px;
+            margin: 40px auto;
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+
+        .caixa img {
+            width: 160px;
+            height: 160px;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            background: #2a2a2a;
+            color: white;
+        }
+
+        button {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 13px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 8px;
+            font-size: 16px;
+        }
+
+        .pagar {
+            background: #28a745;
         }
     </style>
 </head>
@@ -32,7 +128,7 @@
     <div class="container">
         <h1>🍕 PIZZARIA</h1>
 
-        <!-- ✅ AQUI JÁ APARECE O STATUS ASSIM QUE ABRE! -->
+        <!-- STATUS APARECE AQUI NO TOPO -->
         <div id="statusGeral"></div>
 
         <div class="produto" onclick="abrir(1, 35, 'Calabresa', 'https://images.unsplash.com/photo-1604382355076-af4b0eb60143?w=200')">
@@ -131,7 +227,6 @@
             } catch (e) { alert('Erro: ' + e); }
         }
 
-        // ✅ AQUI! JÁ APARECE NA TELA PRINCIPAL, SEM CLICAR EM NADA!
         function verificarStatus() {
             if (!meuPedidoId) return;
             fetch('/api/pedidos')
@@ -162,7 +257,6 @@
             });
         }
 
-        // ✅ RODA ASSIM QUE ABRE A PÁGINA!
         verificarStatus();
         setInterval(verificarStatus, 2000);
     </script>
