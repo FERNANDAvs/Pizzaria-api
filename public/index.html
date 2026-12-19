@@ -17,7 +17,7 @@
         input { width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 5px; }
         button { background: #ff4444; color: white; border: none; padding: 12px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 8px; }
         .pagar { background: #00aa00; }
-        #status { margin-top: 15px; padding: 10px; border-radius: 8px; display: none; }
+        #status { margin-top: 15px; padding: 12px; border-radius: 8px; display: none; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -130,15 +130,22 @@
                 if (!p) return;
                 const div = document.getElementById('status');
                 div.style.display = 'block';
-                if(p.status === 'aceito') {
-                    div.style.background = '#1e7e34';
-                    div.innerHTML = '✅ PEDIDO ACEITO!<br>👨‍🍳 A LOJA ESTÁ PREPARANDO!';
-                } else if(p.status === 'pronto') {
+
+                if(p.status === 'recebido') {
+                    div.style.background = '#6c757d';
+                    div.innerHTML = '📩 PEDIDO RECEBIDO!';
+                } else if(p.status === 'aceitado') {
                     div.style.background = '#007bff';
-                    div.innerHTML = '🍕 PEDIDO PRONTO!<br>✅ AGUARDE, VAI SAIR!';
-                } else if(p.status === 'saiu_entrega') {
+                    div.innerHTML = '✅ PEDIDO ACEITO!';
+                } else if(p.status === 'preparando') {
                     div.style.background = '#ff8800';
-                    div.innerHTML = '🛵 SAIU PRA ENTREGA!<br>🚚 CHEGANDO NA SUA CASA!';
+                    div.innerHTML = '👨‍🍳 ESTÁ SENDO PREPARADO!';
+                } else if(p.status === 'pronto') {
+                    div.style.background = '#17a2b8';
+                    div.innerHTML = '🍕 PEDIDO PRONTO!';
+                } else if(p.status === 'enviado') {
+                    div.style.background = '#28a745';
+                    div.innerHTML = '🛵 SAIU PRA ENTREGA!';
                 }
             });
         }

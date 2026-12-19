@@ -14,14 +14,15 @@
             background: #007bff; 
             color: white; 
             border: none; 
-            padding: 12px 18px; 
+            padding: 10px 14px; 
             border-radius: 5px; 
             cursor: pointer; 
             font-weight: bold; 
-            margin-top: 10px;
-            font-size: 16px;
+            margin: 6px 4px 0 0;
+            font-size: 15px;
         }
         .preparando { background: #ff8800; }
+        .pronto { background: #17a2b8; }
         .enviado { background: #28a745; }
     </style>
 </head>
@@ -32,21 +33,13 @@
     </div>
 
     <script>
-        function preparar(id) {
+        function mudarStatus(id, status) {
             fetch('/api/pedidos/' + id, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: 'preparando' })
+                body: JSON.stringify({ status: status })
             })
-            .then(() => carregarPedidos());
-        }
-
-        function enviar(id) {
-            fetch('/api/pedidos/' + id, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: 'enviado' })
-            })
+            .then(res => res.json())
             .then(() => carregarPedidos());
         }
 
@@ -72,8 +65,10 @@
                             🍕 ${p.itens[0].nome}<br>
                             💰 R$ ${p.total}<br>
                             Status: ${p.status}<br>
-                            <button class="preparando" onclick="preparar(${p.id})">👨‍🍳 PREPARANDO</button>
-                            <button class="enviado" onclick="enviar(${p.id})">🛵 ENVIADO</button>
+                            <button onclick="mudarStatus(${p.id}, 'aceitado')">✅ ACEITADO</button>
+                            <button class="preparando" onclick="mudarStatus(${p.id}, 'preparando')">👨‍🍳 PREPARANDO</button>
+                            <button class="pronto" onclick="mudarStatus(${p.id}, 'pronto')">🍕 PRONTO</button>
+                            <button class="enviado" onclick="mudarStatus(${p.id}, 'enviado')">🛵 ENVIADO</button>
                         </div>
                     `;
                 });
