@@ -14,6 +14,7 @@ const client = new MercadoPagoConfig({
   accessToken: process.env.MP_TOKEN
 });
 
+// Banco de dados (memória)
 let pedidos = [
   {
     id: 1,
@@ -26,10 +27,12 @@ let pedidos = [
   }
 ];
 
+// Listar pedidos
 app.get('/api/pedidos', (req, res) => {
   res.json(pedidos);
 });
 
+// Criar pedido
 app.post('/api/pedidos', (req, res) => {
   const { cliente, endereco, telefone, itens, total } = req.body;
   const novoPedido = {
@@ -45,7 +48,16 @@ app.post('/api/pedidos', (req, res) => {
   res.json(novoPedido);
 });
 
-// ROTA PAGAMENTO
+// ✅ ACEITAR / MUDAR STATUS
+app.put('/api/pedidos/:id', (req, res) => {
+  const { status } = req.body;
+  const pedido = pedidos.find(p => p.id == req.params.id);
+  if (!pedido) return res.json({ erro: 'Pedido não encontrado' });
+  pedido.status = status;
+  res.json(pedido);
+});
+
+// Rota pagamento
 app.post('/api/pagar', async (req, res) => {
   try {
     const { total, cliente, telefone, endereco, pizza } = req.body;
