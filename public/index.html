@@ -17,12 +17,23 @@
         input { width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 5px; }
         button { background: #ff4444; color: white; border: none; padding: 12px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 8px; }
         .pagar { background: #00aa00; }
-        #status { margin-top: 15px; padding: 15px; border-radius: 8px; display: none; font-weight: bold; font-size: 18px; }
+        #statusGeral {
+            margin-bottom: 20px;
+            padding: 18px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 18px;
+            text-align: center;
+            display: none;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🍕 PIZZARIA</h1>
+
+        <!-- ✅ AQUI JÁ APARECE O STATUS ASSIM QUE ABRE! -->
+        <div id="statusGeral"></div>
 
         <div class="produto" onclick="abrir(1, 35, 'Calabresa', 'https://images.unsplash.com/photo-1604382355076-af4b0eb60143?w=200')">
             <img src="https://images.unsplash.com/photo-1604382355076-af4b0eb60143" alt="Calabresa">
@@ -55,8 +66,6 @@
 
             <button onclick="enviar()">✅ ENVIAR PEDIDO</button>
             <button class="pagar" onclick="pagarPedido()">💳 PAGAR AGORA</button>
-
-            <div id="status"></div>
         </div>
     </div>
 
@@ -122,6 +131,7 @@
             } catch (e) { alert('Erro: ' + e); }
         }
 
+        // ✅ AQUI! JÁ APARECE NA TELA PRINCIPAL, SEM CLICAR EM NADA!
         function verificarStatus() {
             if (!meuPedidoId) return;
             fetch('/api/pedidos')
@@ -129,7 +139,8 @@
             .then(pedidos => {
                 const p = pedidos.find(x => x.id == meuPedidoId);
                 if (!p) return;
-                const div = document.getElementById('status');
+
+                const div = document.getElementById('statusGeral');
                 div.style.display = 'block';
 
                 if(p.status === 'recebido') {
@@ -151,6 +162,7 @@
             });
         }
 
+        // ✅ RODA ASSIM QUE ABRE A PÁGINA!
         verificarStatus();
         setInterval(verificarStatus, 2000);
     </script>
