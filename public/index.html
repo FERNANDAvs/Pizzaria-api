@@ -64,7 +64,7 @@
         let pizzaId = 0;
         let preco = 0;
         let nomePizza = "";
-        let meuPedidoId = null;
+        let meuPedidoId = localStorage.getItem('meuPedidoId');
 
         function abrir(id, valor, nome, foto) {
             pizzaId = id;
@@ -96,6 +96,7 @@
             .then(res => res.json())
             .then(dados => {
                 meuPedidoId = dados.id;
+                localStorage.setItem('meuPedidoId', meuPedidoId);
                 alert("✅ Pedido enviado!");
                 document.getElementById('modal').style.display = 'none';
                 verificarStatus();
@@ -150,6 +151,7 @@
             });
         }
 
+        verificarStatus();
         setInterval(verificarStatus, 2000);
     </script>
 </body>
