@@ -1,9 +1,18 @@
 const express = require('express');
-const app = express();
-const port = 3000;
+const cors = require('cors');
+const { MercadoPagoConfig, Preference } = require('mercadopago');
 
+const app = express();
+const port = process.env.PORT || 1000;
+
+app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
+
+// Config Mercado Pago
+const client = new MercadoPagoConfig({
+  accessToken: process.env.MP_TOKEN
+});
 
 let pedidos = [
   {
@@ -36,20 +45,43 @@ app.post('/api/pedidos', (req, res) => {
   res.json(novoPedido);
 });
 
-app.post('/api/status', (req, res) => {
-  const { id, status } = req.body;
-  const pedido = pedidos.find(p => p.id === id);
+// ROTA PAGAMENTO
+app.post('/api/pagar', async (req, res) => {
+  try {
+    const { total, cliente, telefone, endereco, pizza } = req.body;
 
-  if(!pedido) {
-    return res.status(404).json({ erro: "não achou" });
+    const preference = new Preference(client);
+    const resultado = await preference.create({
+      body: {
+        items: [
+          {
+            title: pizza || 'Pedido Pizzaria',
+            quantity: 1,
+            unit_price: Number(total),
+            currency_id: 'BRL'
+          }
+        ],
+        payer: {
+          name: cliente,
+          phone: { number: telefone },
+          address: { street_name: endereco }
+        },
+        back_urls: {
+          success: 'https://pizzaria-api-1.onrender.com',
+          failure: 'https://pizzaria-api-1.onrender.com',
+          pending: 'https://pizzaria-api-1.onrender.com'
+        },
+        auto_return: 'approved'
+      }
+    });
+
+    res.json({ link: resultado.init_point });
+  } catch (erro) {
+    console.log(erro);
+    res.json({ erro: 'Erro ao gerar pagamento' });
   }
-
-  pedido.status = status;
-  res.json(pedido);
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`🔥 Pizzaria rodando na porta ${PORT}`);
+app.listen(port, () => {
+  console.log(`Servidor rodando na porta ${port}`);
 });
-
