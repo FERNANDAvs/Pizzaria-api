@@ -12,6 +12,7 @@
         .pedido { background: #2a2a2a; padding: 15px; border-radius: 10px; margin: 12px 0; }
         button { background: #007bff; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 8px; }
         .pronto { background: #ff8800; }
+        .saiu { background: #28a745; }
     </style>
 </head>
 <body>
@@ -21,28 +22,33 @@
     </div>
 
     <script>
-        function aceitar(id) {
-            fetch('/api/pedidos/' + id, {
+        async function aceitar(id) {
+            const res = await fetch('/api/pedidos/' + id, {
                 method: 'PUT',
-                headers: {'Content-Type': 'application/json'},
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: 'aceito' })
-            }).then(() => carregarPedidos());
+            });
+            const dados = await res.json();
+            console.log(dados);
+            carregarPedidos();
         }
 
-        function pronto(id) {
-            fetch('/api/pedidos/' + id, {
+        async function pronto(id) {
+            await fetch('/api/pedidos/' + id, {
                 method: 'PUT',
-                headers: {'Content-Type': 'application/json'},
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: 'pronto' })
-            }).then(() => carregarPedidos());
+            });
+            carregarPedidos();
         }
 
-        function saiu(id) {
-            fetch('/api/pedidos/' + id, {
+        async function saiu(id) {
+            await fetch('/api/pedidos/' + id, {
                 method: 'PUT',
-                headers: {'Content-Type': 'application/json'},
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: 'saiu_entrega' })
-            }).then(() => carregarPedidos());
+            });
+            carregarPedidos();
         }
 
         function carregarPedidos() {
@@ -51,6 +57,12 @@
             .then(pedidos => {
                 const div = document.getElementById('listaPedidos');
                 div.innerHTML = '';
+
+                if (pedidos.length === 0) {
+                    div.innerHTML = '<p>Nenhum pedido ainda</p>';
+                    return;
+                }
+
                 pedidos.forEach(p => {
                     div.innerHTML += `
                         <div class="pedido">
@@ -63,11 +75,12 @@
                             Status: ${p.status}<br>
                             <button onclick="aceitar(${p.id})">✅ ACEITAR</button>
                             <button class="pronto" onclick="pronto(${p.id})">🍕 PRONTO</button>
-                            <button onclick="saiu(${p.id})">🛵 SAIU</button>
+                            <button class="saiu" onclick="saiu(${p.id})">🛵 SAIU</button>
                         </div>
                     `;
                 });
-            });
+            })
+            .catch(e => console.log(e));
         }
 
         carregarPedidos();
