@@ -17,7 +17,9 @@
         input { width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 5px; }
         button { background: #ff4444; color: white; border: none; padding: 12px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 8px; }
         .pagar { background: #00aa00; }
+        .aceitar { background: #007bff; width: auto; padding: 8px 12px; }
         #status { margin-top: 15px; padding: 10px; border-radius: 8px; display: none; }
+        .pedido { background: #2a2a2a; padding: 12px; border-radius: 8px; margin: 10px 0; }
     </style>
 </head>
 <body>
@@ -25,22 +27,25 @@
         <h1>🍕 PIZZARIA</h1>
 
         <div class="produto" onclick="abrir(1, 35, 'Calabresa', 'https://images.unsplash.com/photo-1604382355076-af4b0eb60143?w=200')">
-            <img src="https://images.unsplash.com/photo-1604382355076-af4b0eb60143?w=200" alt="Calabresa">
+            <img src="https://images.unsplash.com/photo-1604382355076-af4b0eb60143" alt="Calabresa">
             <span>Pizza Calabresa</span>
             <strong>R$35</strong>
         </div>
 
         <div class="produto" onclick="abrir(2, 30, 'Mussarela', 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=200')">
-            <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=200" alt="Mussarela">
+            <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002" alt="Mussarela">
             <span>Pizza Mussarela</span>
             <strong>R$30</strong>
         </div>
 
         <div class="produto" onclick="abrir(3, 40, 'Portuguesa', 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=200')">
-            <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=200" alt="Portuguesa">
+            <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591" alt="Portuguesa">
             <span>Pizza Portuguesa</span>
             <strong>R$40</strong>
         </div>
+
+        <h2 style="margin-top:30px;">📋 PEDIDOS</h2>
+        <div id="listaPedidos"></div>
     </div>
 
     <div class="modal" id="modal">
@@ -70,7 +75,6 @@
             pizzaId = id;
             preco = valor;
             nomePizza = nome;
-
             document.getElementById('fotoModal').src = foto;
             document.getElementById('nomePizza').innerText = nome;
             document.getElementById('precoPizza').innerText = 'R$ ' + valor.toFixed(2);
@@ -81,11 +85,7 @@
             const nome = document.getElementById('nome').value;
             const endereco = document.getElementById('endereco').value;
             const telefone = document.getElementById('telefone').value;
-
-            if (!nome || !endereco || !telefone) {
-                alert("Preenche tudo!");
-                return;
-            }
+            if (!nome || !endereco || !telefone) return alert("Preenche tudo!");
 
             fetch('/api/pedidos', {
                 method: 'POST',
@@ -103,7 +103,7 @@
                 meuPedidoId = dados.id;
                 alert("✅ Pedido enviado!");
                 document.getElementById('modal').style.display = 'none';
-                verificarStatus();
+                carregarPedidos();
             })
             .catch(e => alert("Erro: " + e));
         }
@@ -112,62 +112,67 @@
             const nome = document.getElementById('nome').value;
             const endereco = document.getElementById('endereco').value;
             const telefone = document.getElementById('telefone').value;
-
-            if (!nome || !endereco || !telefone || preco === 0) {
-                alert('Preenche tudo primeiro! 😂');
-                return;
-            }
+            if (!nome || !endereco || !telefone || preco === 0) return alert('Preenche tudo primeiro!');
 
             try {
                 const res = await fetch('/api/pagar', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        total: preco,
-                        cliente: nome,
-                        telefone: telefone,
-                        endereco: endereco,
-                        pizza: nomePizza
-                    })
+                    body: JSON.stringify({ total: preco, cliente: nome, telefone, endereco, pizza: nomePizza })
                 });
-
                 const dados = await res.json();
-                if (dados.link) {
-                    window.location.href = dados.link;
-                } else {
-                    alert('Erro: ' + (dados.erro || 'não gerou pagamento'));
-                }
-            } catch (e) {
-                alert('Erro: ' + e);
-            }
+                if (dados.link) window.location.href = dados.link;
+                else alert('Erro: ' + (dados.erro || 'não gerou pagamento'));
+            } catch (e) { alert('Erro: ' + e); }
+        }
+
+        function aceitar(id) {
+            fetch('/api/pedidos/' + id, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ status: 'aceito' })
+            })
+            .then(res => res.json())
+            .then(() => carregarPedidos());
+        }
+
+        function carregarPedidos() {
+            fetch('/api/pedidos')
+            .then(res => res.json())
+            .then(pedidos => {
+                const div = document.getElementById('listaPedidos');
+                div.innerHTML = '';
+                pedidos.forEach(p => {
+                    div.innerHTML += `
+                        <div class="pedido">
+                            <strong>#${p.id}</strong><br>
+                            ${p.cliente} - ${p.total}<br>
+                            Status: ${p.status}<br>
+                            <button class="aceitar" onclick="aceitar(${p.id})">✅ ACEITAR</button>
+                        </div>
+                    `;
+                });
+            });
         }
 
         function verificarStatus() {
             if (!meuPedidoId) return;
-
             fetch('/api/pedidos')
             .then(res => res.json())
             .then(pedidos => {
-                const p = pedidos.find(x => x.id === meuPedidoId);
+                const p = pedidos.find(x => x.id == meuPedidoId);
                 if (!p) return;
-
                 const div = document.getElementById('status');
                 div.style.display = 'block';
-
                 if(p.status === 'aceito') {
                     div.style.background = '#1e7e34';
                     div.innerHTML = '✅ PEDIDO ACEITO!<br>👨‍🍳 A LOJA ESTÁ PREPARANDO!';
-                } else if(p.status === 'pronto') {
-                    div.style.background = '#007bff';
-                    div.innerHTML = '🍕 PEDIDO PRONTO!<br>✅ AGUARDE, VAI SAIR!';
-                } else if(p.status === 'saiu_entrega') {
-                    div.style.background = '#ff8800';
-                    div.innerHTML = '🛵 SAIU PRA ENTREGA!<br>🚚 CHEGANDO NA SUA CASA!';
                 }
             });
         }
 
-        setInterval(verificarStatus, 2000);
+        carregarPedidos();
+        setInterval(() => { carregarPedidos(); verificarStatus(); }, 2000);
     </script>
 </body>
 </html>
