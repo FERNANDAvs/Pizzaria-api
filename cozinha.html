@@ -10,9 +10,19 @@
         .container { max-width: 500px; margin: 0 auto; }
         h1 { text-align: center; color: #00aa00; margin-bottom: 20px; }
         .pedido { background: #2a2a2a; padding: 15px; border-radius: 10px; margin: 12px 0; }
-        button { background: #007bff; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 8px; }
-        .pronto { background: #ff8800; }
-        .saiu { background: #28a745; }
+        button { 
+            background: #007bff; 
+            color: white; 
+            border: none; 
+            padding: 12px 18px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            margin-top: 10px;
+            font-size: 16px;
+        }
+        .preparando { background: #ff8800; }
+        .enviado { background: #28a745; }
     </style>
 </head>
 <body>
@@ -22,33 +32,22 @@
     </div>
 
     <script>
-        async function aceitar(id) {
-            const res = await fetch('/api/pedidos/' + id, {
+        function preparar(id) {
+            fetch('/api/pedidos/' + id, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: 'aceito' })
-            });
-            const dados = await res.json();
-            console.log(dados);
-            carregarPedidos();
+                body: JSON.stringify({ status: 'preparando' })
+            })
+            .then(() => carregarPedidos());
         }
 
-        async function pronto(id) {
-            await fetch('/api/pedidos/' + id, {
+        function enviar(id) {
+            fetch('/api/pedidos/' + id, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: 'pronto' })
-            });
-            carregarPedidos();
-        }
-
-        async function saiu(id) {
-            await fetch('/api/pedidos/' + id, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: 'saiu_entrega' })
-            });
-            carregarPedidos();
+                body: JSON.stringify({ status: 'enviado' })
+            })
+            .then(() => carregarPedidos());
         }
 
         function carregarPedidos() {
@@ -59,7 +58,7 @@
                 div.innerHTML = '';
 
                 if (pedidos.length === 0) {
-                    div.innerHTML = '<p>Nenhum pedido ainda</p>';
+                    div.innerHTML = '<p>Nenhum pedido</p>';
                     return;
                 }
 
@@ -73,14 +72,12 @@
                             🍕 ${p.itens[0].nome}<br>
                             💰 R$ ${p.total}<br>
                             Status: ${p.status}<br>
-                            <button onclick="aceitar(${p.id})">✅ ACEITAR</button>
-                            <button class="pronto" onclick="pronto(${p.id})">🍕 PRONTO</button>
-                            <button class="saiu" onclick="saiu(${p.id})">🛵 SAIU</button>
+                            <button class="preparando" onclick="preparar(${p.id})">👨‍🍳 PREPARANDO</button>
+                            <button class="enviado" onclick="enviar(${p.id})">🛵 ENVIADO</button>
                         </div>
                     `;
                 });
-            })
-            .catch(e => console.log(e));
+            });
         }
 
         carregarPedidos();
