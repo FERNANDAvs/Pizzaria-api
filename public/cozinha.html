@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cozinha</title>
+<style>
+body { font-family: sans-serif; padding: 20px; background: #222; color: white; }
+.pedido { background: #333; padding: 15px; margin: 10px 0; border-radius: 8px; }
+button { padding: 10px; margin-top: 5px; }
+</style>
+</head>
+<body>
+<h1>👨‍🍳 Cozinha</h1>
+<div id="lista"></div>
+<script>
+async function carregar() {
+  const res = await fetch('http://localhost:3000/api/pedidos');
+  const pedidos = await res.json();
+  document.getElementById('lista').innerHTML = pedidos.map(p => {
+    let botoes = '';
+    if(p.status === 'recebido') botoes = '<br><button onclick="atualizar('+p.id+', \'preparando\')">Começar</button>';
+    if(p.status === 'preparando') botoes = '<br><button onclick="atualizar('+p.id+', \'pronto\')">Pronto!</button>';
+    return '<div class="pedido"><strong>Pedido #' + p.id + '</strong><br>Cliente: ' + p.cliente + '<br>Total: R$ ' + p.total.toFixed(2) + '<br>Status: ' + p.status + botoes + '</div>';
+  }).join('');
+}
+async function atualizar(id, status) {
+  await fetch('http://localhost:3000/api/pedidos/' + id + '/status', {
+    method: 'PATCH',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({status})
+  });
+  carregar();
+}
+carregar();
+setInterval(carregar, 3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cozinha</title>
+<style>
+body { background: #111; color: white; font-family: Arial; padding: 10px; }
+.pedido { background: #222; padding: 15px; margin: 10px 0; border-radius: 10px; }
+button { padding: 10px 14px; margin: 4px; color: white; border: none; border-radius: 8px; font-weight: bold; }
+.aceito { background: green; }
+.pronto { background: #007bff; }
+.saiu { background: #ff8800; }
+#erro { color: red; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>COZINHA</h1>
+<div id="erro"></div>
+<div id="lista">Carregando...</div>
+
+<script>
+function carregar() {
+  fetch('/api/pedidos')
+  .then(res => res.json())
+  .then(pedidos => {
+    let html = '';
+    pedidos.forEach(p => {
+      html += '<div class="pedido">';
+      html += '<div>ID: ' + p.id + '</div>';
+      html += '<div>Cliente: ' + p.cliente + '</div>';
+      html += '<div>Endereço: ' + p.endereco + '</div>';
+      html += '<div>Telefone: ' + p.telefone + '</div>';
+      html += '<div>Status: ' + p.status + '</div>';
+
+      if(p.status === 'recebido') {
+        html += '<button class="aceito" onclick="mudar(' + p.id + ', \'aceito\')">✅ ACEITAR</button>';
+      }
+      if(p.status === 'aceito') {
+        html += '<button class="pronto" onclick="mudar(' + p.id + ', \'pronto\')">🍕 PRONTO</button>';
+      }
+      if(p.status === 'pronto') {
+        html += '<button class="saiu" onclick="mudar(' + p.id + ', \'saiu_entrega\')">🛵 SAIU PRA ENTREGA</button>';
+      }
+
+      html += '</div>';
+    });
+    document.getElementById('lista').innerHTML = html;
+  })
+  .catch(e => {
+    document.getElementById('erro').innerText = 'Erro: ' + e;
+  });
+}
+
+function mudar(id, status) {
+  fetch('/api/status', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ id: id, status: status })
+  })
+  .then(res => res.json())
+  .then(dados => {
+    if(dados.erro) alert(dados.erro);
+    else carregar();
+  });
+}
+
+carregar();
+setInterval(carregar, 2000);
+</script>
+
+</body>
+</html>
