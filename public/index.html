@@ -17,7 +17,7 @@
         input { width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 5px; }
         button { background: #ff4444; color: white; border: none; padding: 12px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 8px; }
         .pagar { background: #00aa00; }
-        #status { margin-top: 15px; padding: 12px; border-radius: 8px; display: none; font-weight: bold; }
+        #status { margin-top: 15px; padding: 15px; border-radius: 8px; display: none; font-weight: bold; font-size: 18px; }
     </style>
 </head>
 <body>
@@ -134,7 +134,7 @@
 
                 if(p.status === 'recebido') {
                     div.style.background = '#6c757d';
-                    div.innerHTML = '📩 PEDIDO RECEBIDO!';
+                    div.innerHTML = '📩 PEDIDO RECEBIDO PELA COZINHA!';
                 } else if(p.status === 'aceitado') {
                     div.style.background = '#007bff';
                     div.innerHTML = '✅ PEDIDO ACEITO!';
