@@ -1,45 +1,77 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <title>Cozinha</title>
-  <style>
-    body { font-family: sans-serif; padding: 20px; background: #222; color: white; }
-    .pedido { background: #333; padding: 15px; margin: 10px 0; border-radius: 8px; }
-    button { padding: 10px; margin-top: 5px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cozinha</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial; }
+        body { background: #1a1a1a; color: white; padding: 20px; }
+        .container { max-width: 500px; margin: 0 auto; }
+        h1 { text-align: center; color: #00aa00; margin-bottom: 20px; }
+        .pedido { background: #2a2a2a; padding: 15px; border-radius: 10px; margin: 12px 0; }
+        button { background: #007bff; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 8px; }
+        .pronto { background: #ff8800; }
+    </style>
 </head>
 <body>
-  <h1>👨‍🍳 Cozinha</h1>
-  <div id="lista"></div>
+    <div class="container">
+        <h1>👨‍🍳 COZINHA</h1>
+        <div id="listaPedidos"></div>
+    </div>
 
-  <script>
-    async function carregar() {
-      const res = await fetch('http://localhost:3000/api/pedidos');
-      const pedidos = await res.json();
-      document.getElementById('lista').innerHTML = pedidos.map(p => `
-        <div class="pedido">
-          <strong>Pedido #${p.id}</strong><br>
-          Cliente: ${p.cliente}<br>
-          Total: R$ ${p.total.toFixed(2)}<br>
-          Status: ${p.status}
-          ${p.status === 'recebido' ? `<br><button onclick="atualizar(${p.id}, 'preparando')">Começar a preparar</button>` : ''}
-          ${p.status === 'preparando' ? `<br><button onclick="atualizar(${p.id}, 'pronto')">Está pronto!</button>` : ''}
-        </div>
-      `).join('');
-    }
+    <script>
+        function aceitar(id) {
+            fetch('/api/pedidos/' + id, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ status: 'aceito' })
+            }).then(() => carregarPedidos());
+        }
 
-    async function atualizar(id, status) {
-      await fetch(`http://localhost:3000/api/pedidos/${id}/status`, {
-        method: 'PATCH',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({status})
-      });
-      carregar();
-    }
+        function pronto(id) {
+            fetch('/api/pedidos/' + id, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ status: 'pronto' })
+            }).then(() => carregarPedidos());
+        }
 
-    carregar();
-    setInterval(carregar, 3000);
-  </script>
+        function saiu(id) {
+            fetch('/api/pedidos/' + id, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ status: 'saiu_entrega' })
+            }).then(() => carregarPedidos());
+        }
+
+        function carregarPedidos() {
+            fetch('/api/pedidos')
+            .then(res => res.json())
+            .then(pedidos => {
+                const div = document.getElementById('listaPedidos');
+                div.innerHTML = '';
+                pedidos.forEach(p => {
+                    div.innerHTML += `
+                        <div class="pedido">
+                            <strong>#${p.id}</strong><br>
+                            👤 ${p.cliente}<br>
+                            📍 ${p.endereco}<br>
+                            📞 ${p.telefone}<br>
+                            🍕 ${p.itens[0].nome}<br>
+                            💰 R$ ${p.total}<br>
+                            Status: ${p.status}<br>
+                            <button onclick="aceitar(${p.id})">✅ ACEITAR</button>
+                            <button class="pronto" onclick="pronto(${p.id})">🍕 PRONTO</button>
+                            <button onclick="saiu(${p.id})">🛵 SAIU</button>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        carregarPedidos();
+        setInterval(carregarPedidos, 2000);
+    </script>
 </body>
 </html>
