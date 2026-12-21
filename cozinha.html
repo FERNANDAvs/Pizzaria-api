@@ -6,30 +6,72 @@
     <title>Cozinha</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial; }
-        body { background: #1a1a1a; color: white; padding: 20px; }
-        .container { max-width: 500px; margin: 0 auto; }
-        h1 { text-align: center; color: #00aa00; margin-bottom: 20px; }
-        .pedido { background: #2a2a2a; padding: 15px; border-radius: 10px; margin: 12px 0; }
-        button { 
-            background: #007bff; 
-            color: white; 
-            border: none; 
-            padding: 12px 18px; 
-            border-radius: 5px; 
-            cursor: pointer; 
-            font-weight: bold; 
-            margin-top: 10px;
-            font-size: 16px;
-        }
-        .preparando { background: #ff8800; }
-        .enviado { background: #28a745; }
 
-        body { margin: 0; min-height: 100vh;
-  color: #fff;
-  background:
-    linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.75)),
-    url('/img/cozinha-fundo.jpg') center / cover no-repeat fixed;
-}
+        body {
+            /* FUNDO: FORNO + FARINHA CAINDO */
+            background:
+                linear-gradient(rgba(0,0,0,0.60), rgba(0,0,0,0.70)),
+                url('https://images.unsplash.com/photo-1595854341631-43e50a5909c9?w=1600');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffb347;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 6px #000;
+            font-size: 30px;
+        }
+
+        .pedido {
+            background: rgba(30, 30, 30, 0.85);
+            backdrop-filter: blur(6px);
+            padding: 16px;
+            border-radius: 14px;
+            margin: 14px 0;
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .pedido img {
+            width: 85px;
+            height: 85px;
+            border-radius: 12px;
+            object-fit: cover;
+            float: left;
+            margin-right: 14px;
+        }
+
+        .info {
+            overflow: hidden;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 8px 4px 0 0;
+            font-size: 14px;
+        }
+
+        .aceitado { background: #007bff; }
+        .preparando { background: #ff8800; }
+        .pronto { background: #17a2b8; }
+        .enviado { background: #28a745; }
     </style>
 </head>
 <body>
@@ -39,21 +81,13 @@
     </div>
 
     <script>
-        function preparar(id) {
+        function mudarStatus(id, status) {
             fetch('/api/pedidos/' + id, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: 'preparando' })
+                body: JSON.stringify({ status: status })
             })
-            .then(() => carregarPedidos());
-        }
-
-        function enviar(id) {
-            fetch('/api/pedidos/' + id, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: 'enviado' })
-            })
+            .then(res => res.json())
             .then(() => carregarPedidos());
         }
 
@@ -65,22 +99,28 @@
                 div.innerHTML = '';
 
                 if (pedidos.length === 0) {
-                    div.innerHTML = '<p>Nenhum pedido</p>';
+                    div.innerHTML = '<p style="text-align:center; margin-top:40px; font-size:18px;">Nenhum pedido 🍕</p>';
                     return;
                 }
 
                 pedidos.forEach(p => {
+                    const foto = p.itens[0].foto || 'https://images.unsplash.com/photo-1604382355076-af4b0eb60143?w=200';
                     div.innerHTML += `
                         <div class="pedido">
-                            <strong>#${p.id}</strong><br>
-                            👤 ${p.cliente}<br>
-                            📍 ${p.endereco}<br>
-                            📞 ${p.telefone}<br>
-                            🍕 ${p.itens[0].nome}<br>
-                            💰 R$ ${p.total}<br>
-                            Status: ${p.status}<br>
-                            <button class="preparando" onclick="preparar(${p.id})">👨‍🍳 PREPARANDO</button>
-                            <button class="enviado" onclick="enviar(${p.id})">🛵 ENVIADO</button>
+                            <img src="${foto}" alt="Pizza">
+                            <div class="info">
+                                <strong>#${p.id}</strong><br>
+                                👤 ${p.cliente}<br>
+                                📍 ${p.endereco}<br>
+                                📞 ${p.telefone}<br>
+                                🍕 ${p.itens[0].nome}<br>
+                                💰 R$ ${p.total}<br>
+                                Status: <strong>${p.status}</strong><br>
+                                <button class="aceitado" onclick="mudarStatus(${p.id}, 'aceitado')">✅ ACEITADO</button>
+                                <button class="preparando" onclick="mudarStatus(${p.id}, 'preparando')">👨‍🍳 PREPARANDO</button>
+                                <button class="pronto" onclick="mudarStatus(${p.id}, 'pronto')">🍕 PRONTO</button>
+                                <button class="enviado" onclick="mudarStatus(${p.id}, 'enviado')">🛵 ENVIADO</button>
+                            </div>
                         </div>
                     `;
                 });
